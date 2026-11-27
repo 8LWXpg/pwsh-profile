@@ -1,7 +1,7 @@
 # sudo
 function sudo {
 	begin {
-		function convertToBase64EncodedString([string]$cmdLine) {
+		function toBase64String([string]$cmdLine) {
 			[Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($cmdLine))
 		}
 	}
@@ -12,7 +12,7 @@ function sudo {
 				break
 			}
 			'!!' {
-				$encoded = convertToBase64EncodedString "$(Get-History -c 1)"
+				$encoded = toBase64String "$(Get-History -c 1)"
 				sudo.exe pwsh -e $encoded
 				break
 			}
@@ -22,13 +22,13 @@ function sudo {
 
 				$argLiteral = $sbArgs | ForEach-Object {
 					if ($_ -is [string]) {
-						"'$($_ -replace "'", "''"  )'" 
+						"'$($_ -replace "'", "''"  )'"
 					} else {
-						$_ 
+						$_
 					}
 				}
 
-				$encoded = convertToBase64EncodedString "& { $sb } $($argLiteral -join ' ')"
+				$encoded = toBase64String "& { $sb } $($argLiteral -join ' ')"
 				sudo.exe pwsh -e $encoded
 				break
 			}
@@ -38,7 +38,7 @@ function sudo {
 				break
 			}
 			{ Get-Command $_ -Type Cmdlet, ExternalScript, Alias -ErrorAction Ignore } {
-				$encoded = convertToBase64EncodedString "$args"
+				$encoded = toBase64String "$args"
 				sudo.exe pwsh -e $encoded
 				break
 			}
@@ -62,6 +62,21 @@ if ($temp.Count -gt 1 -and
 }
 Remove-Variable temp
 
+Register-ArgumentCompleter -Native -CommandName sudo -ScriptBlock {
+	param($wordToComplete, $commandAst, $cursorPosition)
+
+	$text = $commandAst.Extent.Text
+	$cursor = $cursorPosition
+
+	$text = $text.TrimStart('sudo ')
+	$cursor = $cursor - ('sudo ').Length
+	if ($cursor -lt 0 -or $text.StartsWith('!!')) {
+		return
+	}
+
+	(TabExpansion2 -inputScript $text -cursorColumn $cursor).CompletionMatches
+}
+
 Import-Module PSFzf
 $env:FZF_DEFAULT_OPTS = '--height=50% --layout=reverse'
 
@@ -83,4 +98,4 @@ $ProfileFolder = 'E:\ps1\profile'
 Get-ChildItem $ProfileFolder\generated -Exclude generate.ps1, gh.ps1 | ForEach-Object { & $_.FullName }
 Remove-Variable ProfileFolder
 
-$env:UV_PYTHON='3.13'
+$env:UV_PYTHON = '3.13'
