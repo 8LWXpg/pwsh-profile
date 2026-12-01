@@ -47,33 +47,17 @@ Set-PSReadLineKeyHandler -Chord '"', "'" `
 
 	$token = FindToken $tokens $cursor
 
-	# If we're on or inside a **quoted** string token (so not generic), we need to be smarter
-	if ($token -is [StringToken] -and $token.Kind -ne [TokenKind]::Generic) {
-		# We're manually escaping a double quote, just insert the quote
-		if ($line[$cursor - 1] -eq '`' -and $quote -eq '"') {
-			[PSConsoleReadLine]::Insert('"')
-			return
-		}
-
-		# If we're at the start of the string, assume we're inserting a new string
-		if ($token.Extent.StartOffset -eq $cursor) {
-			[PSConsoleReadLine]::Insert("$quote$quote ")
-			[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
-			return
-		}
-
-		# If we're at the end of the string, move over the closing quote if present.
-		if ($token.Extent.EndOffset -eq ($cursor + 1) -and $line[$cursor] -eq $quote) {
-			[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
-			return
-		}
+	# Cursor is on the closing quote of a string: step over it
+	if ($token -and $cursor -lt $line.Length -and
+		$line[$cursor] -ceq $quote -and
+		$token.Extent.EndOffset -eq ($cursor + 1) -and
+		-not ($cursor -gt 0 -and $line[$cursor - 1] -eq '`')) {
+		[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
+		return
 	}
 
-	if ($null -eq $token -or
-		$token.Kind -eq [TokenKind]::RParen -or
-		$token.Kind -eq [TokenKind]::RCurly -or
-		$token.Kind -eq [TokenKind]::RBracket) {
-		if ($line[0..$cursor].Where{ $_ -eq $quote }.Count % 2 -eq 1) {
+	if ($token) {
+		if ($line.Substring(0, $cursor).Split($quote).Count - 1 -band 1) {
 			# Odd number of quotes before the cursor, insert a single quote
 			[PSConsoleReadLine]::Insert($quote)
 		} else {
@@ -125,7 +109,7 @@ Set-PSReadLineKeyHandler -Chord ')', ']', '}' `
 	$line, $cursor = $null, $null
 	[PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
 
-	if ($line[$cursor] -eq $key.KeyChar) {
+	if ($cursor -lt $line.Length -and $line[$cursor] -eq $key.KeyChar) {
 		[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
 	} else {
 		[PSConsoleReadLine]::Insert($key.KeyChar)
