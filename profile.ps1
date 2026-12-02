@@ -62,21 +62,6 @@ if ($temp.Count -gt 1 -and
 }
 Remove-Variable temp
 
-Register-ArgumentCompleter -Native -CommandName sudo -ScriptBlock {
-	param($wordToComplete, $commandAst, $cursorPosition)
-
-	$text = $commandAst.Extent.Text
-	$cursor = $cursorPosition
-
-	$text = $text.TrimStart('sudo ')
-	$cursor = $cursor - ('sudo ').Length
-	if ($cursor -lt 0 -or $text.StartsWith('!!')) {
-		return
-	}
-
-	(TabExpansion2 -inputScript $text -cursorColumn $cursor).CompletionMatches
-}
-
 Import-Module PSFzf
 $env:FZF_DEFAULT_OPTS = '--height=50% --layout=reverse'
 

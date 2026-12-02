@@ -30,11 +30,11 @@ function nvim {
 Set-Alias vi nvim
 
 function .. {
- Set-Location .. 
+	Set-Location .. 
 }
 function ... {
- Set-Location ..\.. 
+	Set-Location ..\.. 
 }
 function .... {
- Set-Location ..\..\.. 
+	Set-Location ..\..\.. 
 }

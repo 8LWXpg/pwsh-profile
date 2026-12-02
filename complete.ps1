@@ -16,7 +16,24 @@ Register-ArgumentCompleter -Native -CommandName dotnet -ScriptBlock {
 }
 #endregion
 
-$env:CARAPACE_EXCLUDES = 'vi,vim,nvim,typst'
+#region sudo
+Register-ArgumentCompleter -Native -CommandName sudo -ScriptBlock {
+	param($wordToComplete, $commandAst, $cursorPosition)
+
+	$text = $commandAst.Extent.Text
+	$cursor = $cursorPosition
+
+	$text = $text.TrimStart('sudo ')
+	$cursor = $cursor - ('sudo ').Length
+	if ($cursor -lt 0 -or $text.StartsWith('!!')) {
+		return
+	}
+
+	(TabExpansion2 -inputScript $text -cursorColumn $cursor).CompletionMatches
+}
+#endregion
+
+$env:CARAPACE_EXCLUDES = 'vi,vim,nvim,typst,zoxide,starship'
 $env:CARAPACE_NOSPACE = '*'
 $env:CARAPACE_TOOLTIP = 1
 Set-PSReadLineOption -Colors @{ 'Selection' = "`e[7m" }
