@@ -1,5 +1,3 @@
-Set-StrictMode -Version Latest
-
 # sudo
 function sudo {
 	begin {

@@ -48,27 +48,21 @@ Set-PSReadLineKeyHandler -Chord '"', "'" `
 	$token = FindToken $tokens $cursor
 
 	# Cursor is on the closing quote of a string: step over it
-	if ($token -and $cursor -lt $line.Length -and
-		$line[$cursor] -ceq $quote -and
+	if ($token -and $line[$cursor] -eq $quote -and
 		$token.Extent.EndOffset -eq ($cursor + 1) -and
 		-not ($cursor -gt 0 -and $line[$cursor - 1] -eq '`')) {
 		[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
 		return
 	}
 
-	if ($token) {
-		if ($line.Substring(0, $cursor).Split($quote).Count - 1 -band 1) {
-			# Odd number of quotes before the cursor, insert a single quote
-			[PSConsoleReadLine]::Insert($quote)
-		} else {
-			# Insert matching quotes, move cursor to be in between the quotes
-			[PSConsoleReadLine]::Insert("$quote$quote")
-			[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
-		}
-		return
+	if ($line.Substring(0, $cursor).Split($quote).Count - 1 -band 1) {
+		# Odd number of quotes before the cursor, insert a single quote
+		[PSConsoleReadLine]::Insert($quote)
+	} else {
+		# Insert matching quotes, move cursor to be in between the quotes
+		[PSConsoleReadLine]::Insert("$quote$quote")
+		[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
 	}
-
-	[PSConsoleReadLine]::Insert($quote)
 }
 
 Set-PSReadLineKeyHandler -Chord '(', '{', '[' `
@@ -109,7 +103,7 @@ Set-PSReadLineKeyHandler -Chord ')', ']', '}' `
 	$line, $cursor = $null, $null
 	[PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
 
-	if ($cursor -lt $line.Length -and $line[$cursor] -eq $key.KeyChar) {
+	if ($line[$cursor] -eq $key.KeyChar) {
 		[PSConsoleReadLine]::SetCursorPosition($cursor + 1)
 	} else {
 		[PSConsoleReadLine]::Insert($key.KeyChar)
