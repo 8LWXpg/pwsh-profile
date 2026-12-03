@@ -10,7 +10,7 @@ function y {
 }
 
 # nvim: switch to nvim cwd after exit
-function nvim {
+function vi {
 	$tmp = [System.IO.Path]::GetTempFileName()
 	$env:NVIM_LAST_DIR_FILE = $tmp
 	# pipe to nvim if input is piped
@@ -27,7 +27,6 @@ function nvim {
 	Remove-Item $tmp
 	Write-Host -NoNewline "`e[0 q"
 }
-Set-Alias vi nvim
 
 function .. {
 	Set-Location .. 
